@@ -1,0 +1,52 @@
+Використовувався цей варіант змін
+-- -4.2-
+
+-- SELECT count(*)
+-- FROM customers
+--     left join orders on customers.id = orders.customer_id
+--     left join order_details on orders.id = order_details.order_id
+--     left join products on products.id = order_details.product_id
+--     right join categories on categories.id = products.category_id
+--     right join suppliers on suppliers.id = products.supplier_id
+--     right join employees on employees.employee_id = orders.employee_id
+--     right join shippers on shippers.id = orders.shipper_id
+-- ;
+
+
+При виконанні даного коду БД підвисала та давало помилку.
+В подальшому було знайдено таке пояснення, за допомогою ШІ та Google:
+
+Пояснення
+1. Що робить INNER JOIN
+Повертає лише ті рядки, де є повний збіг ключів у двох таблицях.
+
+Якщо у правій таблиці немає відповідності, рядок відкидається.
+👉 Кількість рядків у результаті менша, бо залишаються тільки "повні" дані.
+
+2. Що робить LEFT JOIN
+Повертає усі рядки з лівої таблиці, навіть якщо у правій немає відповідності.
+
+Якщо відповідності немає, у правій частині з’являються NULL.
+👉 Кількість рядків у результаті може збільшитися, бо додаються клієнти/замовлення без деталей.
+
+3. Що робить RIGHT JOIN
+Повертає усі рядки з правої таблиці, навіть якщо у лівій немає відповідності.
+
+Якщо відповідності немає, у лівій частині з’являються NULL.
+👉 Кількість рядків може змінитися, бо додаються співробітники, постачальники чи перевізники, які не мають замовлень.
+
+4. Чому змінюється кількість рядків
+При INNER JOIN кількість рядків обмежена лише тими записами, де є збіг ключів.
+
+При LEFT JOIN додаються всі записи з лівої таблиці, навіть без відповідності → кількість рядків зростає.
+
+При RIGHT JOIN додаються всі записи з правої таблиці → кількість рядків теж може зрости.
+
+Якщо таблиці великі, кількість рядків може стати дуже великою (мільйони комбінацій), і сервер перевантажується → помилка Lost connection to MySQL server during query.
+
+
+---
+Ось така відповідь/помилка виникає у моєму випадку:
+
+18:08:21	SELECT count(*)  FROM customers     left join orders on customers.id = orders.customer_id     left join order_details on orders.id = order_details.order_id     left join products on products.id = order_details.product_id     right join categories on categories.id = products.category_id     right join suppliers on suppliers.id = products.supplier_id     right join employees on employees.employee_id = orders.employee_id     right join shippers on shippers.id = orders.shipper_id LIMIT 0, 1000	Error Code: 2013. Lost connection to MySQL server during query	30.000 sec
+---
